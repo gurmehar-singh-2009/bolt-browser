@@ -128,26 +128,27 @@ jobs:
       - name: Build
         run: cargo build --release --locked --target ${{ matrix.target }}
 
-      - name: Package (Unix)
+      - name: Stage binary (Unix)
         if: runner.os != 'Windows'
         shell: bash
         run: |
           set -euo pipefail
           name="bolt-browser-${{ matrix.target }}"
-          tar -czf "$name.tar.gz" -C "target/${{ matrix.target }}/release" bolt-browser
+          cp "target/${{ matrix.target }}/release/bolt-browser" "$name"
+          chmod +x "$name"
 
-      - name: Package (Windows)
+      - name: Stage binary (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $name = "bolt-browser-${{ matrix.target }}"
-          Compress-Archive -Path "target/${{ matrix.target }}/release/bolt-browser.exe" -DestinationPath "$name.zip"
+          $name = "bolt-browser-${{ matrix.target }}.exe"
+          Copy-Item "target/${{ matrix.target }}/release/bolt-browser.exe" $name
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: bolt-browser-${{ matrix.target }}
-          path: bolt-browser-${{ matrix.target }}.*
+          path: bolt-browser-${{ matrix.target }}*
           if-no-files-found: error
           retention-days: 7
 
