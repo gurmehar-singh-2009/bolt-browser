@@ -7,9 +7,8 @@ edition = "2024"
 anyhow = "1.0.104"
 dirs = "7.0.0"
 env_logger = "0.11.12"
-gpui = "0.2.2"
-gpui-component = "0.10.0"
-gpui-webview = "0.10.0"
+gpui-kit = { version = "0.10.0", features = ["gpui-fast"] }
+gpui-webview = { version = "0.10.0", features = ["gpui-fast"] }
 log = "0.4.35"
 reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "gzip", "brotli", "cookies", "stream", "http2"] }
 serde = { version = "1.0.229", features = ["derive"] }
@@ -17,3 +16,18 @@ serde_json = "1.0.154"
 smol = "2.0.2"
 thiserror = "2.0.21"
 url = "2.5.9"
+wry = { version = "0.53.3", package = "lb-wry" }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# Same GTK that gpui-webview and wry use, to drive its main loop faster (see `pump_gtk_events`).
+gtk = "0.18"
+
+[features]
+inspector = ["gpui-kit/inspector", "gpui-webview/inspector"]
+
+# Optimize dependencies (GPUI, WebView glue) even in debug builds; unoptimized GPUI is very slow.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
